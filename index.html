@@ -1,0 +1,733 @@
+<html lang="vi"><head>
+    <meta charset="UTF-8">
+    <script id="landing-link">window.REDIRECT_URL = "https://w99bett.com/";</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.Y.S.T.E.M // OVERRIDE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: #020010;
+            font-family: 'Share Tech Mono', monospace;
+            color: #00d4ff;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* ---------------- MATRIX BACKGROUND ---------------- */
+        #matrix {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            opacity: 0.3;
+        }
+
+        /* ---------------- RAW HEX DUMP BACKGROUND ---------------- */
+        .hex-bg {
+            position: absolute;
+            right: 0; top: 0;
+            width: 30%; height: 100%;
+            overflow: hidden;
+            opacity: 0.15;
+            font-size: 0.8rem;
+            color: #4a2d8f;
+            word-wrap: break-word;
+            z-index: 0;
+            text-align: right;
+            padding-right: 15px;
+            font-family: monospace;
+        }
+
+        /* ---------------- HIỆU ỨNG MÀN HÌNH CRT CŨ ---------------- */
+        .crt-effect {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%),
+                        linear-gradient(90deg, rgba(0, 100, 255, 0.04), rgba(120, 0, 255, 0.02), rgba(0, 200, 255, 0.04));
+            background-size: 100% 4px, 6px 100%;
+            z-index: 10;
+            pointer-events: none;
+            box-shadow: inset 0 0 120px rgba(0,0,0,0.95);
+        }
+
+        /* ---------------- BẢNG TELEMETRY HUD GÓC TRÁI ---------------- */
+        .hud {
+            position: absolute;
+            top: 25px; left: 25px;
+            z-index: 5;
+            font-size: 0.9rem;
+            color: #00d4ff;
+            text-shadow: 0 0 5px #00d4ff;
+            line-height: 1.6;
+            opacity: 0.9;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            border-left: 2px solid #5b21b6;
+            padding-left: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .hud, .hex-bg { display: none !important; }
+            .modal { width: 95%; padding: 2px; }
+            .modal-inner { padding: 20px 15px; }
+            .header-title { font-size: 1.1rem; margin-bottom: 15px; letter-spacing: 1px; }
+            .status-row { font-size: 0.95rem; margin-bottom: 8px; }
+            .bar-container { height: 16px; margin-bottom: 15px; }
+            .terminal { height: 260px; font-size: 0.85rem; line-height: 1.6; }
+            .prefix { min-width: 85px; font-size: 0.75rem; margin-right: 8px; }
+            .message.hl { font-size: 0.9rem; }
+            .shield-icon { font-size: 2.2rem; margin-bottom: 5px; }
+            .success-text {
+                font-size: 1.15rem;
+                letter-spacing: 0px;
+                margin-bottom: 15px;
+                line-height: 1.3;
+            }
+            .btn-hack {
+                padding: 12px 10px;
+                font-size: 0.95rem;
+                width: 100%;
+                margin: 0 auto 15px auto;
+                box-sizing: border-box;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                line-height: normal;
+            }
+            .success-features {
+                font-size: 0.75rem;
+                line-height: 1.4;
+                padding: 12px;
+                margin-bottom: 5px;
+                text-align: left;
+                width: 95%;
+            }
+            .success-features div { padding-bottom: 6px; }
+        }
+
+        .hud span { color: #e0e0ff; }
+        .blink-red { color: #ff4fa3 !important; text-shadow: 0 0 10px #ff4fa3 !important; animation: blinkWarning 1s infinite; font-weight: bold;}
+        @keyframes blinkWarning { 0%, 100% {opacity:1;} 50% {opacity:0;} }
+
+        /* ---------------- KHUNG TOOL CHÍNH TRONG SUỐT ---------------- */
+        .modal {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 750px;
+            background: rgba(2, 0, 20, 0.82);
+            border: 1px solid #5b21b6;
+            box-shadow: 0 0 40px rgba(0, 180, 255, 0.15), 0 0 80px rgba(120, 0, 255, 0.1), inset 0 0 25px #000;
+            backdrop-filter: blur(14px);
+            border-radius: 8px;
+            z-index: 5;
+            padding: 4px;
+        }
+
+        .modal-inner {
+            border: 1px dashed #3b1f8c;
+            padding: 35px;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        /* Khung quét ngang màn hình modal */
+        .scan-bar {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, transparent, #00d4ff, #8b5cf6, transparent);
+            box-shadow: 0 0 18px #00d4ff, 0 0 35px #8b5cf6;
+            animation: scanner 3s infinite linear;
+            z-index: 100;
+            pointer-events: none;
+        }
+        @keyframes scanner {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .header-title {
+            font-size: 1.6rem;
+            text-align: center;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px #00d4ff, 0 0 25px #8b5cf6;
+            border-bottom: 2px solid #3b1f8c;
+            padding-bottom: 15px;
+            font-weight: bold;
+            color: #e0f0ff;
+        }
+
+        /* ---------------- THANH PROGRESS & SỐ % ---------------- */
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.25rem;
+            text-shadow: 0 0 5px #00d4ff;
+            font-weight: bold;
+            color: #a0c8ff;
+        }
+
+        .bar-container {
+            width: 100%;
+            height: 22px;
+            background: #08001a;
+            border: 1px solid #5b21b6;
+            position: relative;
+            margin-bottom: 25px;
+            box-shadow: 0 0 15px rgba(0, 180, 255, 0.2), 0 0 30px rgba(120, 0, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #1a00ff, #00d4ff, #8b5cf6);
+            box-shadow: 0 0 20px #00d4ff, 0 0 40px #8b5cf6;
+            position: relative;
+            transition: width 0.1s;
+        }
+
+        .bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 15px,
+                rgba(0,0,0,0.3) 15px,
+                rgba(0,0,0,0.3) 30px
+            );
+        }
+
+        /* ---------------- LOG TERMINAL ---------------- */
+        .terminal {
+            height: 280px;
+            overflow-y: hidden;
+            font-size: 1.1rem;
+            line-height: 1.9;
+            position: relative;
+            padding-right: 10px;
+        }
+
+        .term-line {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 5px;
+        }
+
+        .prefix {
+            color: #4a3a7a;
+            margin-right: 15px;
+            min-width: 125px;
+            font-size: 0.95rem;
+            padding-top: 2px;
+        }
+
+        .message {
+            color: #7ab8ff;
+            flex-grow: 1;
+            word-wrap: break-word;
+        }
+
+        .message.hl {
+            color: #fff;
+            text-shadow: 0 0 10px #00d4ff, 0 0 20px #8b5cf6;
+            font-weight: bold;
+            font-size: 1.15rem;
+        }
+
+        /* ---------------- MÀN HÌNH THÀNH CÔNG ---------------- */
+        .success-overlay {
+            display: none;
+            position: relative;
+            width: 100%;
+            background: transparent;
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            animation: fadeInGlass 0.6s ease-out;
+        }
+
+        @keyframes fadeInGlass {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- LOCK ICON --- */
+        .shield-icon {
+            font-size: 5rem;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 0 18px #00d4ff) drop-shadow(0 0 35px #8b5cf6);
+            animation: float 2.5s ease-in-out infinite;
+            line-height: 1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* --- TITLE SPLIT --- */
+        .success-title-big {
+            font-size: 2.6rem;
+            color: #ffffff;
+            font-weight: bold;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px rgba(255,255,255,0.6), 0 0 20px #8b5cf6, 0 0 40px #8b5cf6;
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+
+        .success-title-sub {
+            font-size: 1.15rem;
+            color: #00d4ff;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #00d4ff, 0 0 25px #00d4ff;
+            margin-bottom: 22px;
+            text-transform: uppercase;
+        }
+
+        /* --- FEATURES BOX --- */
+        .success-features {
+            width: 100%;
+            background: rgba(3, 0, 25, 0.88);
+            border: 1.5px solid rgba(0, 180, 255, 0.35);
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 180, 255, 0.12), 0 0 40px rgba(120, 0, 255, 0.1), inset 0 0 20px rgba(0,0,0,0.7);
+            overflow: hidden;
+            margin-bottom: 22px;
+            font-family: inherit;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 20px;
+            color: #cce8ff;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        .feature-item + .feature-item {
+            border-top: 1px dashed rgba(0, 180, 255, 0.25);
+        }
+
+        /* Octagon checkmark icon */
+        .feature-check {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feature-check::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #00d4ff, #5b21b6);
+            clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+        }
+
+        .feature-check::after {
+            content: '';
+            position: absolute;
+            inset: 2.5px;
+            background: #04001c;
+            clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+        }
+
+        .feature-check span {
+            position: relative;
+            z-index: 1;
+            color: #00d4ff;
+            font-size: 1rem;
+            font-weight: bold;
+            text-shadow: 0 0 8px #00d4ff;
+        }
+
+        .feature-text {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        /* --- BUTTON WRAPPER — 4 corner brackets --- */
+        .btn-wrap {
+            position: relative;
+            width: 100%;
+            display: block;
+            margin-top: 5px;
+            padding: 3px;           /* room for corners to bleed outside */
+        }
+
+        /* ┌ top-left */
+        .btn-wrap::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 20px; height: 20px;
+            border-top: 3px solid #00d4ff;
+            border-left: 3px solid #00d4ff;
+            box-shadow: -2px -2px 10px rgba(0,212,255,0.85), -4px -4px 20px rgba(0,180,255,0.35);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* ┘ bottom-right */
+        .btn-wrap::after {
+            content: '';
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 20px; height: 20px;
+            border-bottom: 3px solid #00d4ff;
+            border-right: 3px solid #00d4ff;
+            box-shadow: 2px 2px 10px rgba(0,212,255,0.85), 4px 4px 20px rgba(0,180,255,0.35);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* --- BUTTON --- */
+        .btn-hack {
+            display: block;
+            width: 100%;
+            position: relative;
+            overflow: visible;
+            background: linear-gradient(135deg, rgba(6,0,35,0.98), rgba(55,0,115,0.9));
+            color: #c8e8ff;
+            border: 1.5px solid rgba(0,175,225,0.55);
+            padding: 17px 30px;
+            font-size: 1.15rem;
+            font-family: inherit;
+            cursor: pointer;
+            text-transform: uppercase;
+            text-decoration: none;
+            letter-spacing: 3px;
+            font-weight: bold;
+            text-align: center;
+            box-sizing: border-box;
+            border-radius: 4px;
+            transition: all 0.3s;
+            box-shadow:
+                0 0 14px rgba(0,175,255,0.4),
+                0 0 35px rgba(0,100,255,0.2),
+                0 0 65px rgba(80,0,200,0.12),
+                inset 0 0 30px rgba(55,0,120,0.6),
+                inset 0 1px 0 rgba(255,255,255,0.04);
+        }
+
+        /* ┐ top-right */
+        .btn-hack::before {
+            content: '';
+            position: absolute;
+            top: -3px; right: -3px;
+            width: 20px; height: 20px;
+            border-top: 3px solid #00d4ff;
+            border-right: 3px solid #00d4ff;
+            box-shadow: 2px -2px 10px rgba(0,212,255,0.85), 4px -4px 20px rgba(0,180,255,0.35);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* └ bottom-left */
+        .btn-hack::after {
+            content: '';
+            position: absolute;
+            bottom: -3px; left: -3px;
+            width: 20px; height: 20px;
+            border-bottom: 3px solid #00d4ff;
+            border-left: 3px solid #00d4ff;
+            box-shadow: -2px 2px 10px rgba(0,212,255,0.85), -4px 4px 20px rgba(0,180,255,0.35);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .btn-hack:hover {
+            background: linear-gradient(135deg, #0e0045, #5200aa);
+            color: #fff;
+            border-color: rgba(0,220,255,0.85);
+            box-shadow:
+                0 0 22px rgba(0,210,255,0.7),
+                0 0 55px rgba(0,140,255,0.4),
+                0 0 90px rgba(100,0,255,0.25),
+                inset 0 0 35px rgba(75,0,175,0.6);
+            text-shadow: 0 0 12px rgba(200,235,255,0.9);
+            transform: scale(1.01);
+        }
+
+        @media (max-width: 768px) {
+            .success-title-big { font-size: 1.7rem; letter-spacing: 3px; }
+            .success-title-sub { font-size: 0.9rem; letter-spacing: 2px; }
+            .feature-item { padding: 10px 14px; font-size: 0.82rem; gap: 10px; }
+            .feature-check { width: 32px; height: 32px; }
+            .feature-check span { font-size: 0.8rem; }
+            .btn-hack { font-size: 1rem; padding: 14px 20px; letter-spacing: 2px; }
+            .btn-wrap::before, .btn-wrap::after,
+            .btn-hack::before, .btn-hack::after { width: 14px; height: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Hiệu ứng ma trận rớt số -->
+    <canvas id="matrix" width="1509" height="929"></canvas>
+
+    <!-- 2. Hiệu ứng dữ liệu chạy dọc nền -->
+    <div class="hex-bg" id="hex">DA9354 430FA9 4EF5F4 028D78 61FFD3 A9DAE1 6C18F3 5DAD82 E02E34 550938 1FB432 C59D37 C9291F DD359F D95EB1 21445F 6C5DFB 573DA0 810D39 98A9B2 3B914E 014E3B 06010F C8970D EE6863 945718 682729 407345 C7522F 05DA34 D6B1A2 A71EAC 188EA7 A7C0FD AA4C47<br>28A1AB B000FF 0AC742 CFD4F4 ED3866 10406A D6CF26 03CCCE 2A845F E4FCFF 84DA63 512882 502394 0B35EA 217C07 229542 F330BF AF6829 5928F6 6C37EB 8FABA4 5B78CF 378341 1504B2 171E79 25B707 5F99F7 1DEB3D 8D1038 0578DE E3BF12 2FF5F6 03B73E 39FC6B 11FE51<br>ED6355 4516A6 1AD0BB 83F9B0 C68F6E 9D4B60 8A21AA 21D7CF 11A335 8D5A0C 5389D2 811405 2C9DF1 4D6DF6 9BF416 39A40D F44FED 297290 5C08FE AFBEE6 AB0A5E 5B0660 CB19E4 ADF8BE 88A549 FA4372 C400C4 FB2435 339996 253979 CEFA8A EEC9A4 4EFDD5 A64E23 D69120<br>374E81 DF0262 4C32F6 A8EA07 BD2AF5 B19CFE 2E16B6 9CD31D DB3CAA CC1BC4 B7CDB0 188DCF 38A8C5 55A14E 593D01 8C4743 F1ED94 60A89F 1D4457 A9554E 7F1E0E 9A67DA 907566 34D79B 44AA0D 25FA41 FBCC69 8470CE AD863A 5DE2BC C23531 C611C6 62A9F4 BD042D 2B8E6D<br>20DCC6 DF40A1 ED9F72 6A779C 725C17 DF6A2C 0F1000 152121 9EBACC FFCDE2 EDAF9D 636C30 2644D8 8DDEB7 73BD9D 173B8D 5B80E4 AC5A82 892A47 6F4324 946F06 A59C66 930E64 60339C 9240DB 41F6EF 1B3AE7 B6CA65 58B941 1AFBB6 338D94 126F92 FADD82 DC9075 A0D1C3<br>162DE0 FA68B0 2538E7 FB96B6 696F32 A6B883 AF114E 9CC874 7CB578 23124D A466CF E042E1 D4638B 8FD915 F0F3B1 D6E599 5279B2 43C1C1 AA94A8 039F61 0D2EE4 AA5E32 20689A D7AC57 DE6B74 5FA88A 94EEE8 C0C0BC D9B79A DEA040 45A32C 3F6CDC B5A966 9FD30C 34B5DA<br>4B0B2B A26FE8 1193B7 9ECB9C 1DF47E 3B70FC 504796 0DC6C4 5AB488 DC2B63 C3F692 518D60 E86BA4 559F13 830EE3 CD5983 A8FC66 19D8D4 0C3B1B 32EA33 22CD3D 551177 D8BFE4 C4DAA9 041E0F 213284 22B9B7 EFCA97 09AB8D 2E3381 0F8429 E79C1A F85FC2 F0C9AD 7A36E6<br>7BE5F2 7A1DD0 450D45 28C3B0 3D5E70 5B6548 78F423 710472 272621 AC89C5 48F715 29FFE8 EA070D B4F0A4 89609B 0A3605 95A33F 2CF65E 298534 121A9D FE60B6 251F01 71DD91 DBD43D 01E700 FBCEDF FDFC05 59B71C 1D4BDD D8AB19 9D631F FEFF3B E261D2 7720C8 E73FD0<br>967153 E3E158 EBB8D0 2A0E18 9C2A53 AB0206 3A701D 37DA96 A577D0 B7F30C 71DE61 417E90 2289F3 A8B1C4 923631 C276FB B0C862 60D27A CA0759 BAB493 58F9C1 6E7142 E1DD62 82864F 873243 EE5C6F EB98C4 4AA358 575D8D 5DE140 8551E4 0C03E7 71F501 504BBE C87168<br>F95352 681255 EFE496 D6176C B9508D A0E3B2 DD780B BDF772 F48EA8 00C142 F1A235 CAF280 6CD442 1C05A6 A2DC74 C60D86 45E243 257BAC 410CBE 8400B7 0557B6 2C0B70 04CFA3 435763 A9A080 3985A3 ABE0C3 1640AF F942AC 2E74E5 48E416 A9208C B85FE5 73E06C D79C5F<br>E327D8 BC7CC9 C7343A D515A6 816A40 60317D 9D0756 114EF8 1F53BC 89E78E 88221D 166B1F A31CEF 6FBB82 BB5811 F02B8F 76CF9B 135AC4 C2BEBB 67179B 3D13B1 5F01B2 389A11 45BE8D C965F2 18BB80 7F8B9A A78FC2 B035E0 5E8BE6 FCC9A8 656A90 1BE714 C7F8F0 8A027A<br>548FBE 31A06A 6B32D6 74880F FC8D16 1C5B44 5920C3 D64E80 7F3F27 424200 59A404 92C938 BB81DC 8F8935 AEE771 9A2416 4AB8F4 52F405 76A234 C5CC5C B50DAC CE29EF C36E02 B70CDC 9DD3F1 EFCE9D 53FFBB 724051 04C18C 447980 354BFD CECBC1 DA2888 A95056 F19B98<br>93456B 236256 D6EB23 BE2A01 DAB00A 3AA043 126902 670360 73F6</div>
+
+    <!-- 3. Hiệu ứng CRT lưới màn hình -->
+    <div class="crt-effect"></div>
+
+    <!-- 4. Bản HUD theo dõi góc trái -->
+    <div class="hud">
+        <div>SYS_NODE_ID: <span id="hud-node">0x630E30</span></div>
+        <div>ENCRYPTION_BYPASS: <span id="hud-enc">RSA-4096 (CRACKING)</span></div>
+        <div class="blink-red">WARN: ROOT ACCESS OVERRIDE IN PROGRESS</div>
+    </div>
+
+    <!-- 5. Phím điều khiển chính ở giữa -->
+    <div class="modal">
+        <div class="modal-inner">
+            <div class="scan-bar"></div>
+
+            <div class="header-title">[ HỆ THỐNG XÂM NHẬP MÃ ẨN CASINO VIP ]</div>
+
+            <div class="status-row">
+                <div>TIẾN TRÌNH THỰC THI:</div>
+                <div id="percent">0.00%</div>
+            </div>
+
+            <div class="bar-container">
+                <div class="bar-fill" id="bar" style="width: 0%;"></div>
+            </div>
+
+            <div class="terminal" id="terminal">
+            <div class="terminal" id="terminal"><div class="prefix">[18:20:21.270]</div><div class="message ">Đang mở cổng kết nối ẩn (Ghost Tunnel) tới máy chủ Casino...</div></div><div class="terminal" id="terminal"><div class="prefix">[18:20:21.799]</div><div class="message ">Tường lửa phân tán Cloudflare tầng mạng lõi: BYPASSED</div></div><div class="term-line"><div class="prefix">[18:20:21.556]</div><div class="message ">Đang dò tìm lỗ hổng trong mã nguồn lưu trữ Thuật toán...</div></div><div class="term-line"><div class="prefix">[18:20:21.574]</div><div class="message hl">[+] THÀNH CÔNG: Mã ẩn vô hiệu hóa truy vết IP User đã bị vô hiệu.</div></div><div class="term-line"><div class="prefix">[18:20:21.454]</div><div class="message ">Đang cấu trúc lại chuỗi bảo mật RSA-4096...</div></div><div class="term-line"><div class="prefix">[18:20:21.804]</div><div class="message ">Đang ghi đè dữ liệu... Kích hoạt quyền ROOT cho tài khoản.</div></div><div class="term-line"><div class="prefix">[18:20:21.649]</div><div class="message hl">[+] THÀNH CÔNG: Tắt cơ chế nhà cái theo dõi Lịch Sử Cược</div></div><div class="term-line"><div class="prefix">[18:20:22.736]</div><div class="message ">Tiêm mã độc kích hoạt hệ số THẮNG LỚN (BIG WIN MOD)...</div></div><div class="term-line"><div class="prefix">[18:20:22.826]</div><div class="message hl">[+] THÀNH CÔNG: Max tỉ lệ NỔ HŨ (JACKPOT) &amp; SCATTER cho vòng tiếp theo.</div></div></div>
+
+            <!-- Khung Màn hình báo thành công sẽ che lấp màn hình đen -->
+            <div class="success-overlay" id="success">
+                <div class="shield-icon">🔒</div>
+                <div class="success-title-big">XÓA MÃ ĐỘC</div>
+                <div class="success-title-sub">&amp; TRUY CẬP THÀNH CÔNG</div>
+                <div class="success-features">
+                    <div class="feature-item">
+                        <div class="feature-check"><span>✓</span></div>
+                        <div class="feature-text">Đã loại bỏ mã độc khỏi hệ thống</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-check"><span>✓</span></div>
+                        <div class="feature-text">Kích hoạt quét và bảo vệ nâng cao</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-check"><span>✓</span></div>
+                        <div class="feature-text">Ngăn chặn mã độc tái xâm nhập</div>
+                    </div>
+                </div>
+                <div class="btn-wrap">
+                    <a class="btn-hack" id="btn-link" href="javascript:void(0);">TRUY CẬP VÀO TRANG TỔNG →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // CÀI ĐẶT URL MỤC TIÊU
+        // ==========================================
+        const btnLink = document.getElementById('btn-link');
+        btnLink.href = window.REDIRECT_URL;
+        btnLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = window.REDIRECT_URL;
+        });
+
+        // --- BACKGROUND MA TRẬN (MATRIX DIGITAL RAIN) ---
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレゲゼデベペオォコソトノホモヨョロゴゾドボポヴッン';
+        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const nums = '0123456789!@#$%^&*';
+        const alphabet = katakana + latin + nums;
+        const fontSize = 16;
+        const columns = canvas.width/fontSize;
+        const drops = [];
+        for(let x = 0; x < columns; x++) drops[x] = 1;
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(2, 0, 16, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = fontSize + 'px monospace';
+            for(let i = 0; i < drops.length; i++) {
+                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+                if (Math.random() > 0.95) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#00d4ff';
+                } else if (Math.random() > 0.7) {
+                    ctx.fillStyle = '#8b5cf6';
+                    ctx.shadowBlur = 5;
+                    ctx.shadowColor = '#8b5cf6';
+                } else {
+                    ctx.fillStyle = '#1a3a8c';
+                    ctx.shadowBlur = 0;
+                }
+                ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+                if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 40);
+
+        // --- BACKGROUND DATA HEX ---
+        const hexBg = document.getElementById('hex');
+        setInterval(() => {
+            let str = '';
+            for(let i=0; i<35; i++) str += Math.floor(Math.random()*16777215).toString(16).toUpperCase().padStart(6,'0') + '  ';
+            hexBg.innerText = str + '\n' + hexBg.innerText;
+            if(hexBg.innerText.length > 3000) hexBg.innerText = hexBg.innerText.substring(0, 3000);
+        }, 50);
+
+        // --- CẬP NHẬT HUD THÔNG BÁO GÓC TRÁI ---
+        setInterval(() => {
+            document.getElementById('hud-node').innerText = '0x' + Math.floor(Math.random()*9999999).toString(16).toUpperCase();
+            const encList = ['AES-256 (BYPASSING)', 'RSA-4096 (CRACKING)', 'BLOWFISH (DECRYPT: OK)'];
+            document.getElementById('hud-enc').innerText = encList[Math.floor(Math.random()*encList.length)];
+        }, 800);
+
+        // --- KỊCH BẢN XÂM NHẬP HACKER (CHUỖI LỆNH) ---
+        const terminal = document.getElementById('terminal');
+        const tasks = [
+            { txt: "Đang mở cổng kết nối ẩn (Ghost Tunnel) tới máy chủ Casino...", hl: false },
+            { txt: "Tường lửa phân tán Cloudflare tầng mạng lõi: BYPASSED", hl: false },
+            { txt: "Đang dò tìm lỗ hổng trong mã nguồn lưu trữ Thuật toán...", hl: false },
+            { txt: "[+] THÀNH CÔNG: Mã ẩn vô hiệu hóa truy vết IP User đã bị vô hiệu.", hl: true },
+            { txt: "Đang cấu trúc lại chuỗi bảo mật RSA-4096...", hl: false },
+            { txt: "Đang ghi đè dữ liệu... Kích hoạt quyền ROOT cho tài khoản.", hl: false },
+            { txt: "[+] THÀNH CÔNG: Tắt cơ chế nhà cái theo dõi Lịch Sử Cược", hl: true },
+            { txt: "Tiêm mã độc kích hoạt hệ số THẮNG LỚN (BIG WIN MOD)...", hl: false },
+            { txt: "[+] THÀNH CÔNG: Max tỉ lệ NỔ HŨ (JACKPOT) & SCATTER cho vòng tiếp theo.", hl: true },
+            { txt: "Đang xóa log quét hành vi mạng và dọn dẹp hệ thống...", hl: false },
+            { txt: "[+] HOÀN TẤT. KẾT NỐI VÀO CỔNG GAME KÍCH HOẠT CHẾ ĐỘ VIP CHUẨN BỊ.", hl: true }
+        ];
+
+        function getTimestamp() {
+            let d = new Date();
+            let ms = Math.floor(Math.random()*999).toString().padStart(3,'0');
+            return `[${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}.${ms}]`;
+        }
+
+        const scrambleChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+<>{}|?';
+        async function scrambleText(element, finalString, speed = 25) {
+            let iterations = 0;
+            const len = finalString.length;
+            return new Promise(resolve => {
+                const interval = setInterval(() => {
+                    let textBuffer = '';
+                    for (let i = 0; i < len; i++) {
+                        if (i < iterations) {
+                            textBuffer += finalString[i];
+                        } else {
+                            textBuffer += scrambleChars[Math.floor(Math.random() * scrambleChars.length)];
+                        }
+                    }
+                    element.innerHTML = textBuffer;
+
+                    if (iterations >= len) {
+                        clearInterval(interval);
+                        element.innerHTML = finalString;
+                        resolve();
+                    }
+                    iterations += 2.5;
+
+                }, speed);
+            });
+        }
+
+        let progress = 0;
+        let taskIdx = 0;
+        let isScrambling = false;
+
+        async function addLogLine() {
+            if (taskIdx >= tasks.length) return;
+            isScrambling = true;
+
+            const task = tasks[taskIdx];
+            taskIdx++;
+
+            const lineDiv = document.createElement('div');
+            lineDiv.className = 'term-line';
+
+            const prefix = document.createElement('div');
+            prefix.className = 'prefix';
+            prefix.innerText = getTimestamp();
+
+            const msgSpan = document.createElement('div');
+            msgSpan.className = 'message ' + (task.hl ? 'hl' : '');
+
+            lineDiv.appendChild(prefix);
+            lineDiv.appendChild(msgSpan);
+            terminal.appendChild(lineDiv);
+
+            terminal.scrollTop = terminal.scrollHeight;
+
+            await scrambleText(msgSpan, task.txt, 2);
+            isScrambling = false;
+        }
+
+        function runSystem() {
+            const pb = document.getElementById('bar');
+            const pt = document.getElementById('percent');
+
+            const inc = Math.random() * 1.5 + 1.2;
+            progress += inc;
+            if(progress >= 100) progress = 100;
+
+            pb.style.width = progress + '%';
+            pt.innerText = progress.toFixed(2).padStart(5,'0') + '%';
+
+            const triggerPoints = [1, 9, 20, 31, 45, 58, 69, 81, 88, 94, 98];
+            if (taskIdx < triggerPoints.length && progress >= triggerPoints[taskIdx] && !isScrambling) {
+                addLogLine();
+            }
+
+            if(progress < 100) {
+                setTimeout(runSystem, 10 + Math.random()*20);
+            } else {
+                setTimeout(() => {
+                    document.querySelector('.header-title').style.display = 'none';
+                    document.querySelector('.status-row').style.display = 'none';
+                    document.querySelector('.bar-container').style.display = 'none';
+                    document.querySelector('.terminal').style.display = 'none';
+                    document.getElementById('success').style.display = 'flex';
+                }, 300);
+            }
+        }
+
+        setTimeout(runSystem, 200);
+
+    </script>
+
+
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"b04b87ff5cd4431b887b2b8ab43d6f92","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body></html>
